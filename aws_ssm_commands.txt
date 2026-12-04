@@ -1,0 +1,24 @@
+Powershell commands for AWS SSM sessions
+
+1. Describe all active sessions
+aws ssm describe-sessions --state Active --filters "key=Target,value=[Session-ID]"
+
+2. Total Number of active sessions
+aws ssm describe-sessions --state Active --filters "key=Target,value=[Session-ID]" --query 'length(Sessions)' --output text
+
+
+3. (a)Terminate all active sessions for an instance
+$sessionIds = aws ssm describe-sessions `
+    --state Active `
+    --filters "key=Target,value=[Session-ID]" `
+    --query "Sessions[].SessionId" `
+    --output text
+
+foreach ($id in $sessionIds -split '\s+') {
+    if ($id) {
+        aws ssm terminate-session --session-id $id
+    }
+}
+
+3. (b) One-liner: Terminate all active sessions for an instance
+(aws ssm describe-sessions --state Active --filters "key=Target,value=[Session-ID]" --query "Sessions[].SessionId" --output text).Split() | ForEach-Object { aws ssm terminate-session --session-id $_ }
